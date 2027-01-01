@@ -7,7 +7,7 @@ from collections import Counter
 import cchardet
 import tqdm
 
-from .common_utils import print_table
+from .common_utils import normalize_extensions, print_table
 from .constant import (
     CCHARDECT_ENCODING_MAP,
     ENCODINGS,
@@ -150,14 +150,15 @@ def from_file(file_path, mode):
     return file_path, coding_name
 
 
-def from_dir(folder_path, mode):
+def from_dir(folder_path, mode, ext='.txt'):
     """
     :param folder_path: folder path
     :param mode: 1: use mnbvc, 2: use cchardet
+    :param ext: file extension(s), e.g. '.txt', '.json,.jsonl', or '*' for all files
     :return: array
     """
     results = []
-    sub_folders, files = scan_dir(folder_path)
+    sub_folders, files = scan_dir(folder_path, ext=ext)
     file_count = len(files)
     for idx in tqdm.tqdm(range(file_count), "编码检测进度"):
         file_path = files[idx]
@@ -177,21 +178,25 @@ def from_dir(folder_path, mode):
 def scan_dir(folder_path, ext='.txt'):
     """
     :param folder_path: folder path
-    :param ext: file extension
+    :param ext: file extension(s), e.g. '.txt', '.json,.jsonl', list/tuple, or '*' for all files
     :return: array
     """
+    exts = normalize_extensions(ext)
     sub_folders, files = [], []
     for f in os.scandir(folder_path):
         if f.is_dir():
             sub_folders.append(f.path)
 
         if f.is_file():
-            if os.path.splitext(f.name)[1] != "":
-                if os.path.splitext(f.name)[1].lower() in ext:
+            if exts is None:
+                files.append(f.path)
+            else:
+                file_ext = os.path.splitext(f.name)[1].lower()
+                if file_ext and file_ext in exts:
                     files.append(f.path)
 
     for directory in list(sub_folders):
-        sf, f = scan_dir(directory, ext)
+        sf, f = scan_dir(directory, exts)
         sub_folders.extend(sf)
         files.extend(f)
     return sub_folders, files
