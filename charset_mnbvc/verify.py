@@ -5,14 +5,14 @@ from tqdm import tqdm
 from .common_utils import get_file_paths
 
 
-def process(dir_path: any) -> any:
+def process(dir_path: any, suffix='.txt') -> any:
     """
     读取文件夹下所有txt文件,验证是否已转换为utf-8编码
     """
     print("###################################### Step3 start ######################################")
     print("文件二次验证开始")
     print(f"检测目录: {dir_path}")
-    files = get_file_paths(dir_path)
+    files = get_file_paths(dir_path, suffix=suffix)
     with tqdm(desc="验证进度", total=len(files)) as pbar:
         for file_path in files:
             try:

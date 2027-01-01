@@ -68,6 +68,12 @@ def parse_args():
         help='指定编码转换结果文件名'
     )
     parser.add_argument(
+        '-e', '--ext',
+        default='.txt',
+        dest='ext',
+        help='指定需要处理的文件扩展名，多个用逗号分隔（如 .json,.jsonl），传 * 表示所有文件，默认为 .txt'
+    )
+    parser.add_argument(
         '-u',
         action='store_true',
         dest='undo',
@@ -84,8 +90,7 @@ def revert_files(file_path):
     try:
         path = Path(file_path)
         raw_file_path = f"{path.parent}/{path.stem}.raw"
-        txt_file_path = f"{path.parent}/{path.stem}.txt"
-        shutil.copy2(raw_file_path, txt_file_path)
+        shutil.copy2(raw_file_path, file_path)
         os.remove(raw_file_path)
     except Exception as e:
         return False
@@ -185,7 +190,8 @@ def encoding_check(inputs):
     """
     file_count, results = api.from_dir(
         folder_path=inputs.folder_path,
-        mode=inputs.mode
+        mode=inputs.mode,
+        ext=inputs.ext
     )
     return file_count, results
 
@@ -260,11 +266,11 @@ def main():
 
         print("###################################### Step2 end ######################################")
 
-        verify.process(input_folder_path)
+        verify.process(input_folder_path, suffix=inputs.ext)
 
     if process_step == 3:
         # auto verify files
-        verify.process(input_folder_path)
+        verify.process(input_folder_path, suffix=inputs.ext)
 
 
 if __name__ == "__main__":
